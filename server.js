@@ -12,6 +12,9 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
+const cms = require("./cms");
+const { openStore } = require("./db");
+
 const PORT = process.env.PORT || 3000;
 
 // Rende tolleranti i nomi delle variabili: spazi, minuscole, trattini e alcuni nomi alternativi.
@@ -177,9 +180,12 @@ async function handleStatus(req, res) {
     BREVO_API_KEY: Boolean(process.env.BREVO_API_KEY),
     CONTACT_TO_EMAIL: Boolean(process.env.CONTACT_TO_EMAIL),
     SENDER_EMAIL: Boolean(process.env.SENDER_EMAIL),
+    MONGODB_URI: Boolean(process.env.MONGODB_URI),
+    ADMIN_USER: Boolean(process.env.ADMIN_USER),
+    ADMIN_PASSWORD: Boolean(process.env.ADMIN_PASSWORD),
     brevo: "non verificato",
     // solo i NOMI delle variabili collegate al modulo, per controllare errori di battitura
-    variabili_trovate: Object.keys(process.env).filter((k) => /brevo|mail|sender|sendinblue|api/i.test(k)).map((k) => JSON.stringify(k)),
+    variabili_trovate: Object.keys(process.env).filter((k) => /brevo|mail|sender|sendinblue|api|mongo|admin|session/i.test(k)).map((k) => JSON.stringify(k)),
   };
   if (process.env.BREVO_API_KEY && !process.env.BREVO_API_KEY.startsWith("xkeysib-")) {
     body.avviso = process.env.BREVO_API_KEY.startsWith("xsmtpsib-") ? "Hai inserito la chiave SMTP: serve la chiave API (inizia con xkeysib-)" : "La chiave non inizia con xkeysib-: controlla di aver copiato la chiave API di Brevo";
@@ -229,14 +235,24 @@ function serveStatic(req, res) {
 }
 
 http
-  .createServer((req, res) => {
+  .createServer(async (req, res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     if (req.url === "/api/contatto" && req.method === "POST") return handleContact(req, res);
     if (req.url === "/healthz") return json(res, 200, { ok: true });
     if (req.url === "/api/stato") return handleStatus(req, res);
+    if (await cms.handle(req, res)) return;
     if (req.method !== "GET" && req.method !== "HEAD") {
       res.writeHead(405);
       return res.end();
     }
+    if (/^\/admin\/?$/.test(req.url.split("?")[0])) {
+      res.setHeader("X-Frame-Options", "DENY");
+      req.url = "/admin.html";
+    }
     serveStatic(req, res);
   })
-  .listen(PORT, () => console.log(`Sito online sulla porta ${PORT}`));
+  .listen(PORT, () => {
+    console.log(`Sito online sulla porta ${PORT}`);
+    cms.init(openStore);
+  });

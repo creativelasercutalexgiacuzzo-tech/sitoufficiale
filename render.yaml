@@ -9,7 +9,7 @@ services:
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
-        value: "20"
+        value: "22"
       - key: BREVO_API_KEY
         sync: false
       - key: CONTACT_TO_EMAIL
@@ -20,3 +20,11 @@ services:
         value: "Sito web"
       - key: BREVO_LIST_ID
         sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_USER
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

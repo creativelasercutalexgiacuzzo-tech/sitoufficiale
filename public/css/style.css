@@ -255,6 +255,59 @@ h1 em, h2 em { font-style: normal; color: var(--laser-dk); }
 .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
 .js .reveal.is-in { opacity: 1; transform: none; }
 
+/* ---------- etichetta "Nuovo" ---------- */
+.tile__new { position: absolute; top: 12px; left: 12px; z-index: 1; background: var(--laser); color: var(--black); font-family: var(--display); font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: .3rem .65rem; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); }
+
+/* ---------- novità ---------- */
+.news-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.news-grid--single { grid-template-columns: 1fr; }
+.news-grid--single .new-products__grid { grid-template-columns: repeat(4, 1fr); }
+.news-list { display: grid; gap: 1rem; }
+.news-card { display: grid; grid-template-columns: 84px 1fr; gap: 1.2rem; background: #fff; border: 1px solid var(--sand); border-radius: var(--radius); padding: 1.3rem; }
+.news-card__date { width: 84px; height: 84px; border-radius: 12px; background: var(--black); color: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.news-card__date b { font-family: var(--display); font-weight: 500; font-size: 2rem; }
+.news-card__date span { font-family: var(--display); text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; margin-top: .35rem; color: var(--laser-lt); }
+.news-card__date--icon::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--laser); box-shadow: 0 0 0 6px rgba(255, 90, 31, .25); }
+.news-card__type { display: inline-block; font-family: var(--display); font-size: .72rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--laser-dk); margin-bottom: .3rem; }
+.news-card h3 { margin: 0 0 .4rem; font-size: 1.3rem; }
+.news-card p { margin: 0 0 .25rem; color: var(--muted); font-size: .95rem; }
+.news-card__when { color: var(--ink) !important; font-weight: 500; }
+.news-card__when::first-letter { text-transform: uppercase; }
+.news-card__place::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--laser); margin-right: .5rem; vertical-align: middle; }
+.news-card__text { margin-top: .5rem !important; color: var(--ink) !important; }
+.new-products__title { font-size: 1.1rem; margin-bottom: 1rem; }
+.new-products__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.new-card { display: flex; flex-direction: column; gap: .35rem; text-align: left; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: zoom-in; }
+.new-card__img { position: relative; display: block; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--sand); }
+.new-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.new-card:hover img { transform: scale(1.05); }
+.new-card b { font-family: var(--display); font-weight: 500; font-size: 1.05rem; margin-top: .3rem; }
+.new-card small { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+
+/* ---------- listino ---------- */
+.listino { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
+.listino .head { margin-bottom: 0; }
+.listino .head__intro { margin-bottom: 1.6rem; }
+.price-groups { display: grid; gap: 2rem; }
+.price-group h3 { font-size: .8rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--laser-dk); margin-bottom: .6rem; }
+.price-group ul { list-style: none; margin: 0; padding: 0; }
+.price-group li { display: flex; align-items: baseline; gap: .8rem; padding: .9rem 0; border-bottom: 1px solid var(--sand); }
+.price-item b { display: block; font-weight: 500; }
+.price-item small { display: block; color: var(--muted); font-size: .88rem; }
+.price-dots { flex: 1; border-bottom: 1.5px dotted #c9c2b7; transform: translateY(-4px); min-width: 20px; }
+.price-val { font-family: var(--display); font-weight: 500; font-size: 1.1rem; white-space: nowrap; }
+
+@media (max-width: 1040px) {
+  .news-grid, .listino { grid-template-columns: 1fr; }
+  .news-grid--single .new-products__grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .news-card { grid-template-columns: 64px 1fr; gap: .9rem; padding: 1rem; }
+  .news-card__date { width: 64px; height: 64px; }
+  .news-card__date b { font-size: 1.5rem; }
+  .new-products__grid { gap: .7rem; }
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 1040px) {
   .nav { gap: 1.3rem; }

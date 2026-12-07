@@ -31,9 +31,10 @@
     </a>
     <button class="menu-btn" aria-label="Apri menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
     <nav id="nav" class="nav" aria-label="Principale">
-      <a href="#occasioni">Occasioni</a>
-      <a href="#su-misura">Su misura</a>
+      <a href="#novita" data-nav="novita">Novità</a>
       <a href="#galleria">Galleria</a>
+      <a href="#su-misura">Su misura</a>
+      <a href="#listino" data-nav="listino">Listino</a>
       <a href="#faq">Domande</a>
       <a href="#contatti" class="nav__cta">Richiedi un preventivo</a>
     </nav>
@@ -123,6 +124,23 @@
     </div>
   </section>
 
+  <!-- ================= NOVITÀ ================= -->
+  <section class="section section--paper" id="novita" hidden>
+    <div class="wrap">
+      <header class="head head--row reveal">
+        <div>
+          <p class="eyebrow">Novità</p>
+          <h2>Cosa c'è di <em>nuovo</em></h2>
+        </div>
+        <a class="btn btn--dark" data-sito-href="instagram" href="#" target="_blank" rel="noopener">Tutte le novità su Instagram</a>
+      </header>
+      <div class="news-grid">
+        <div class="news-list" id="news-list"></div>
+        <div class="new-products" id="new-products"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= SU MISURA ================= -->
   <section class="section section--ply" id="su-misura">
     <div class="wrap made">
@@ -150,16 +168,25 @@
           <p class="eyebrow">Galleria</p>
           <h2>Dal nostro <em>laboratorio</em></h2>
         </div>
-        <div class="filters" role="group" aria-label="Filtra per categoria">
+        <div class="filters" id="filters" role="group" aria-label="Filtra per categoria">
           <button class="filter is-active" data-filter="tutti" aria-pressed="true">Tutti</button>
-          <button class="filter" data-filter="regali" aria-pressed="false">Regali</button>
-          <button class="filter" data-filter="natale" aria-pressed="false">Natale</button>
-          <button class="filter" data-filter="casa" aria-pressed="false">Casa e tavola</button>
-          <button class="filter" data-filter="modellini" aria-pressed="false">Orologi e modellini</button>
         </div>
       </header>
       <div class="gallery" id="gallery"></div>
       <div class="gallery__more"><button class="btn btn--dark" id="more" type="button">Mostra altre creazioni</button></div>
+    </div>
+  </section>
+
+  <!-- ================= LISTINO ================= -->
+  <section class="section" id="listino" hidden>
+    <div class="wrap listino">
+      <header class="head reveal">
+        <p class="eyebrow">Listino prezzi</p>
+        <h2>Prezzi <em>indicativi</em></h2>
+        <p class="head__intro">Il prezzo finale dipende da misure, materiali e personalizzazione: per un pezzo su misura chiedi un preventivo gratuito.</p>
+        <a href="#contatti" class="btn btn--laser">Chiedi un preventivo</a>
+      </header>
+      <div class="price-groups" id="price-groups"></div>
     </div>
   </section>
 
@@ -305,6 +332,8 @@
       <a href="#occasioni">Occasioni</a>
       <a href="#su-misura">Su misura</a>
       <a href="#galleria">Galleria</a>
+      <a href="#novita" data-nav="novita">Novità</a>
+      <a href="#listino" data-nav="listino">Listino</a>
       <a href="#contatti">Contatti</a>
       <a href="privacy.html">Privacy</a>
     </nav>

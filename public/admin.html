@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestione sito – Creative Laser Cut</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="img/logo/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<main id="login" class="login" hidden>
+  <form class="login__card" id="login-form" autocomplete="on">
+    <img src="img/logo/ag-mark.svg" alt="" class="login__logo">
+    <h1>Area riservata</h1>
+    <p class="muted">Creative Laser Cut di Alex Giacuzzo</p>
+    <label>Nome utente<input name="user" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn--laser btn--full" type="submit">Entra</button>
+    <p class="form-error" role="alert"></p>
+    <a href="/" class="muted small">← Torna al sito</a>
+  </form>
+</main>
+
+<!-- ============ PANNELLO ============ -->
+<div id="app" hidden>
+  <header class="bar">
+    <div class="bar__brand">
+      <img src="img/logo/ag-mark-chiaro.svg" alt="">
+      <div><b>Gestione sito</b><small>Creative Laser Cut</small></div>
+    </div>
+    <div class="bar__actions">
+      <a href="/" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">Vedi il sito ↗</a>
+      <button class="btn btn--ghost btn--sm" id="logout" type="button">Esci</button>
+    </div>
+  </header>
+
+  <div class="warn" id="store-warn" hidden>
+    <b>Archivio temporaneo.</b> MONGODB_URI non è impostata: le modifiche si perdono al prossimo riavvio del sito. Configura MongoDB su Render prima di caricare contenuti.
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Sezioni">
+    <button role="tab" class="tab is-active" data-tab="foto" aria-selected="true">Foto</button>
+    <button role="tab" class="tab" data-tab="categorie" aria-selected="false">Categorie</button>
+    <button role="tab" class="tab" data-tab="news" aria-selected="false">News</button>
+    <button role="tab" class="tab" data-tab="listino" aria-selected="false">Listino prezzi</button>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- ----- FOTO ----- -->
+    <section class="panel" id="tab-foto" role="tabpanel">
+      <div class="panel__head">
+        <div>
+          <h2>Foto dei prodotti</h2>
+          <p class="muted">Ogni foto ha titolo, breve descrizione e categoria. Spunta <b>Nuovo prodotto</b> per mostrarla nelle Novità con l'etichetta "Nuovo".</p>
+        </div>
+      </div>
+
+      <label class="drop" id="drop">
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" multiple>
+        <span class="drop__icon" aria-hidden="true">＋</span>
+        <b>Aggiungi foto</b>
+        <span class="muted small">Tocca per scegliere o trascina qui le immagini (JPG, PNG, WEBP). Vengono ridimensionate in automatico.</span>
+      </label>
+
+      <div id="drafts" class="drafts"></div>
+      <div class="drafts__all" id="drafts-all" hidden><button class="btn btn--laser" type="button" id="upload-all">Carica tutte</button></div>
+
+      <div class="toolbar">
+        <label class="inline">Categoria
+          <select id="photo-filter"><option value="">Tutte</option></select>
+        </label>
+        <label class="inline grow">Cerca<input id="photo-search" type="search" placeholder="Titolo…"></label>
+        <span class="muted small" id="photo-count"></span>
+      </div>
+      <div class="cards" id="photo-list"></div>
+    </section>
+
+    <!-- ----- CATEGORIE ----- -->
+    <section class="panel" id="tab-categorie" role="tabpanel" hidden>
+      <div class="panel__head">
+        <div>
+          <h2>Categorie</h2>
+          <p class="muted">Le categorie diventano i filtri della galleria sul sito, nell'ordine che scegli qui.</p>
+        </div>
+      </div>
+      <form class="addrow" id="cat-form">
+        <input name="name" placeholder="Nome nuova categoria (es. Bomboniere)" maxlength="60" required>
+        <button class="btn btn--laser" type="submit">Aggiungi categoria</button>
+      </form>
+      <div class="list" id="cat-list"></div>
+    </section>
+
+    <!-- ----- NEWS ----- -->
+    <section class="panel" id="tab-news" role="tabpanel" hidden>
+      <div class="panel__head">
+        <div>
+          <h2>News e comunicazioni</h2>
+          <p class="muted">Mercatini, eventi, avvisi. Una news con data sparisce dal sito il giorno dopo, salvo diversa scelta in "Visibile fino al".</p>
+        </div>
+      </div>
+      <form class="card form-grid" id="news-form">
+        <input type="hidden" name="id">
+        <h3 class="span-2" id="news-form-title">Nuova news</h3>
+        <label>Tipo
+          <select name="type"><option value="mercatino">Mercatino</option><option value="evento">Evento</option><option value="avviso">Avviso</option></select>
+        </label>
+        <label>Titolo *<input name="title" maxlength="100" required placeholder="es. Mercatino di Natale"></label>
+        <label>Data<input name="date" type="date"></label>
+        <label>Orario<input name="time" maxlength="40" placeholder="es. 10:00 – 19:00"></label>
+        <label class="span-2">Luogo<input name="place" maxlength="140" placeholder="es. San Daniele del Friuli, piazza Duomo"></label>
+        <label class="span-2">Testo<textarea name="text" rows="3" maxlength="1200" placeholder="Dettagli, cosa porterai, come trovarti…"></textarea></label>
+        <label>Visibile fino al <span class="muted small">(facoltativo)</span><input name="until" type="date"></label>
+        <label class="check"><input name="published" type="checkbox" checked> Pubblicata sul sito</label>
+        <div class="span-2 actions">
+          <button class="btn btn--laser" type="submit">Salva news</button>
+          <button class="btn btn--ghost-dark" type="button" id="news-cancel" hidden>Annulla modifica</button>
+        </div>
+      </form>
+      <div class="list" id="news-list"></div>
+    </section>
+
+    <!-- ----- LISTINO ----- -->
+    <section class="panel" id="tab-listino" role="tabpanel" hidden>
+      <div class="panel__head">
+        <div>
+          <h2>Listino prezzi</h2>
+          <p class="muted">Le voci con lo stesso <b>gruppo</b> compaiono insieme sul sito. Usa le frecce per cambiare l'ordine.</p>
+        </div>
+      </div>
+      <form class="card price-form" id="price-form">
+        <input name="group" maxlength="60" placeholder="Gruppo (es. Natale)">
+        <input name="item" maxlength="100" placeholder="Voce * (es. Pallina con iniziale)" required>
+        <input name="detail" maxlength="160" placeholder="Dettaglio (es. Ø 8 cm)">
+        <input name="price" maxlength="40" placeholder="Prezzo * (es. € 6 o da € 15)" required>
+        <button class="btn btn--laser" type="submit">Aggiungi</button>
+      </form>
+      <div class="list" id="price-list"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/admin.js"></script>
+</body>
+</html>
