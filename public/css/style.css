@@ -292,7 +292,9 @@ h1 em, h2 em { font-style: normal; color: var(--laser-dk); }
 .price-group h3 { font-size: .8rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--laser-dk); margin-bottom: .6rem; }
 .price-group ul { list-style: none; margin: 0; padding: 0; }
 .price-group li { display: flex; align-items: baseline; gap: .8rem; padding: .9rem 0; border-bottom: 1px solid var(--sand); }
-.price-item b { display: block; font-weight: 500; }
+.price-item b, .price-link { display: block; font-weight: 500; }
+.price-link { font: inherit; font-weight: 500; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: zoom-in; text-decoration: underline; text-decoration-color: var(--sand); text-underline-offset: 4px; }
+.price-link:hover { text-decoration-color: var(--laser); }
 .price-item small { display: block; color: var(--muted); font-size: .88rem; }
 .price-dots { flex: 1; border-bottom: 1.5px dotted #c9c2b7; transform: translateY(-4px); min-width: 20px; }
 .price-val { font-family: var(--display); font-weight: 500; font-size: 1.1rem; white-space: nowrap; }

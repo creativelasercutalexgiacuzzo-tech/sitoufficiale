@@ -128,15 +128,22 @@
     $("#new-products").hidden = !fresh.length;
     $(".news-grid").classList.toggle("news-grid--single", !news.length || !fresh.length);
 
-    // ----- Listino -----
-    var prices = d.prices || [];
-    $("#listino").hidden = !prices.length;
-    $$('[data-nav="listino"]').forEach(function (a) { a.hidden = !prices.length; });
+    // ----- Listino: prodotti con prezzo (per categoria) + voci extra -----
     var groups = [], byName = {};
-    prices.forEach(function (p) { var g = p.group || ""; if (!byName[g]) { byName[g] = []; groups.push(g); } byName[g].push(p); });
+    function add(g, row) { if (!byName[g]) { byName[g] = []; groups.push(g); } byName[g].push(row); }
+    (d.categories || []).forEach(function (c) {
+      PHOTOS.forEach(function (p) { if (p.category === c.id && p.price) add(c.name, { item: p.title, detail: p.description, price: p.price, pid: p.id }); });
+    });
+    PHOTOS.forEach(function (p) {
+      if (p.price && !(d.categories || []).some(function (c) { return c.id === p.category; })) add("Altri prodotti", { item: p.title, detail: p.description, price: p.price, pid: p.id });
+    });
+    (d.prices || []).forEach(function (p) { add(p.group || "Altre voci", p); });
+    $("#listino").hidden = !groups.length;
+    $$('[data-nav="listino"]').forEach(function (a) { a.hidden = !groups.length; });
     $("#price-groups").innerHTML = groups.map(function (g) {
-      return '<div class="price-group">' + (g ? "<h3>" + esc(g) + "</h3>" : "") + "<ul>" + byName[g].map(function (p) {
-        return '<li><span class="price-item"><b>' + esc(p.item) + "</b>" + (p.detail ? "<small>" + esc(p.detail) + "</small>" : "") + '</span><span class="price-dots" aria-hidden="true"></span><span class="price-val">' + esc(p.price) + "</span></li>";
+      return '<div class="price-group"><h3>' + esc(g) + "</h3><ul>" + byName[g].map(function (p) {
+        var name = p.pid ? '<button type="button" class="price-link" data-id="' + esc(p.pid) + '">' + esc(p.item) + "</button>" : "<b>" + esc(p.item) + "</b>";
+        return '<li><span class="price-item">' + name + (p.detail ? "<small>" + esc(p.detail) + "</small>" : "") + '</span><span class="price-dots" aria-hidden="true"></span><span class="price-val">' + esc(p.price) + "</span></li>";
       }).join("") + "</ul></div>";
     }).join("");
   }
@@ -154,7 +161,7 @@
     cur = (i + lbList.length) % lbList.length;
     var p = lbList[cur];
     lbImg.src = p.image; lbImg.alt = p.title;
-    lbCap.textContent = p.title + (p.description ? " – " + p.description : "");
+    lbCap.textContent = p.title + (p.description ? " – " + p.description : "") + (p.price ? "  ·  " + p.price : "");
   }
   function openLb(list, id, from) {
     lbList = list; lastFocus = from;
@@ -164,6 +171,9 @@
   gallery.addEventListener("click", function (e) { var t = e.target.closest(".tile"); if (t) openLb(filtered(), t.dataset.id, t); });
   $("#new-products").addEventListener("click", function (e) {
     var t = e.target.closest(".new-card"); if (t) openLb(PHOTOS.filter(function (p) { return p.isNew; }), t.dataset.id, t);
+  });
+  $("#price-groups").addEventListener("click", function (e) {
+    var t = e.target.closest(".price-link"); if (t) openLb(PHOTOS.filter(function (p) { return p.price; }), t.dataset.id, t);
   });
   function close() { lb.hidden = true; document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
   $(".lightbox__close").addEventListener("click", close);

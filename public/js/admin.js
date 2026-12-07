@@ -112,7 +112,7 @@
     return api("GET", "/api/admin/data").then(function (d) {
       DATA = d;
       $("#store-warn").hidden = d.store !== "file";
-      renderPhotos(); renderCats(); renderNews(); renderPrices();
+      renderPhotos(); renderCats(); renderNews(); renderProductPrices(); renderPrices();
     }).catch(fail);
   }
 
@@ -132,6 +132,7 @@
       var desc = h("textarea", { rows: 2, maxlength: 300, placeholder: "Breve descrizione (facoltativa)" });
       var cat = h("select", null, catOptions(DATA.categories[0] && DATA.categories[0].id, true));
       var isNew = h("input", { type: "checkbox" });
+      var price = h("input", { maxlength: 40, placeholder: "es. € 25 o da € 15" });
       var card;
       var up = h("button", { class: "btn btn--laser", type: "button", text: "Carica", onclick: function () { upload(); } });
       var cancel = h("button", { class: "btn btn--ghost-dark", type: "button", text: "Annulla", onclick: function () { card.remove(); syncAll(); } });
@@ -139,14 +140,15 @@
         h("div", { class: "draft__fields" },
           h("label", null, "Titolo *", title), h("label", null, "Categoria", cat),
           h("label", { class: "span-2" }, "Descrizione", desc),
-          h("label", { class: "check span-2" }, isNew, "Nuovo prodotto (compare nelle Novità con l'etichetta “Nuovo”)"),
+          h("label", null, "Prezzo (facoltativo, va nel listino)", price),
+          h("label", { class: "check" }, isNew, "Nuovo prodotto (compare nelle Novità con l'etichetta “Nuovo”)"),
           h("div", { class: "actions span-2" }, up, cancel)));
       var dataUrl = prepareImage(file).then(function (d) { preview.src = d; return d; }).catch(function (e) { toast(e.message, true); card.remove(); syncAll(); });
       function upload() {
         if (!title.value.trim()) { title.focus(); toast("Scrivi un titolo per la foto.", true); return Promise.resolve(); }
         busy(up, true, "Carico…"); cancel.disabled = true;
         return dataUrl.then(function (img) {
-          return api("POST", "/api/admin/photos", { title: title.value, description: desc.value, category: cat.value, isNew: isNew.checked, image: img });
+          return api("POST", "/api/admin/photos", { title: title.value, description: desc.value, category: cat.value, isNew: isNew.checked, price: price.value, image: img });
         }).then(function () { card.remove(); syncAll(); toast("Foto caricata"); return load(); })
           .catch(function (e) { fail(e); busy(up, false); cancel.disabled = false; });
       }
@@ -187,11 +189,13 @@
     var desc = h("textarea", { rows: 2, maxlength: 300, value: p.description, placeholder: "Breve descrizione", "aria-label": "Descrizione" });
     var cat = h("select", { "aria-label": "Categoria" }, catOptions(p.category, true));
     var isNew = h("input", { type: "checkbox", checked: p.isNew });
+    var price = h("input", { maxlength: 40, value: p.price, placeholder: "Prezzo (es. € 25)", "aria-label": "Prezzo" });
+    var tag = h("span", { class: "price-tag", text: p.price, hidden: !p.price });
     var newImage = null, card;
     var save = h("button", { class: "btn btn--dark btn--sm", type: "button", text: "Salva", disabled: true, onclick: function () {
       if (!title.value.trim()) { toast("Il titolo è obbligatorio.", true); return; }
       busy(save, true, "Salvo…");
-      var body = { title: title.value, description: desc.value, category: cat.value, isNew: isNew.checked };
+      var body = { title: title.value, description: desc.value, category: cat.value, isNew: isNew.checked, price: price.value };
       if (newImage) body.image = newImage;
       api("PUT", "/api/admin/photos/" + p.id, body).then(function () { toast("Modifiche salvate"); return load(); }).catch(function (e) { fail(e); busy(save, false); });
     } });
@@ -204,12 +208,12 @@
       busy(del, true, "…");
       api("DELETE", "/api/admin/photos/" + p.id).then(function () { toast("Foto eliminata"); return load(); }).catch(function (e) { fail(e); busy(del, false); });
     } });
-    function dirty() { card.classList.add("is-dirty"); save.disabled = false; badge.hidden = !isNew.checked; }
-    [title, desc].forEach(function (el) { el.addEventListener("input", dirty); });
+    function dirty() { card.classList.add("is-dirty"); save.disabled = false; badge.hidden = !isNew.checked; tag.textContent = price.value; tag.hidden = !price.value.trim(); }
+    [title, desc, price].forEach(function (el) { el.addEventListener("input", dirty); });
     [cat, isNew].forEach(function (el) { el.addEventListener("change", dirty); });
     card = h("article", { class: "pcard" },
-      h("div", { class: "pcard__img" }, img, badge),
-      h("div", { class: "pcard__body" }, title, desc, cat,
+      h("div", { class: "pcard__img" }, img, badge, tag),
+      h("div", { class: "pcard__body" }, title, desc, cat, price,
         h("label", { class: "check" }, isNew, "Nuovo prodotto"),
         h("div", { class: "pcard__actions" }, save, h("span", { class: "btn btn--ghost-dark btn--sm replace" }, "Cambia foto", file), h("span", { class: "spacer" }), del)));
     return card;
@@ -299,7 +303,48 @@
     }));
   }
 
-  // ======================= LISTINO =======================
+  // ======================= LISTINO: prezzi dei prodotti =======================
+  $("#pp-filter").addEventListener("change", renderProductPriceList);
+  $("#pp-missing").addEventListener("change", renderProductPriceList);
+  function renderProductPrices() {
+    var f = $("#pp-filter"), cur = f.value;
+    f.replaceChildren(h("option", { value: "", text: "Tutte" }));
+    DATA.categories.forEach(function (c) { f.appendChild(h("option", { value: c.id, text: c.name })); });
+    f.value = cur;
+    renderProductPriceList();
+  }
+  function renderProductPriceList() {
+    var cat = $("#pp-filter").value, onlyMissing = $("#pp-missing").checked;
+    var names = {}; DATA.categories.forEach(function (c) { names[c.id] = c.name; });
+    var list = DATA.photos.filter(function (p) { return (!cat || p.category === cat) && (!onlyMissing || !p.price); });
+    var withPrice = DATA.photos.filter(function (p) { return p.price; }).length;
+    $("#pp-count").textContent = withPrice + " di " + DATA.photos.length + " prodotti con prezzo";
+    var box = $("#product-prices");
+    if (!list.length) { box.replaceChildren(h("div", { class: "empty", text: onlyMissing ? "Tutti i prodotti hanno un prezzo." : "Nessun prodotto in questa categoria." })); return; }
+    box.replaceChildren.apply(box, list.map(function (p) {
+      var row, input = h("input", { maxlength: 40, value: p.price, placeholder: "es. € 25 o da € 15", "aria-label": "Prezzo di " + p.title });
+      var save = h("button", { class: "btn btn--dark btn--sm", type: "button", text: "Salva", disabled: true, onclick: function () { saveOne(); } });
+      function saveOne() {
+        busy(save, true, "…");
+        api("PUT", "/api/admin/photos/" + p.id, { price: input.value }).then(function () {
+          p.price = input.value.trim(); row.classList.remove("is-dirty"); busy(save, false); save.disabled = true;
+          toast(p.price ? "Prezzo salvato" : "Prezzo tolto: il prodotto non è più nel listino");
+          var withP = DATA.photos.filter(function (x) { return x.price; }).length;
+          $("#pp-count").textContent = withP + " di " + DATA.photos.length + " prodotti con prezzo";
+          renderPhotoList();
+        }).catch(function (e) { fail(e); busy(save, false); });
+      }
+      input.addEventListener("input", function () { row.classList.add("is-dirty"); save.disabled = false; });
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !save.disabled) { e.preventDefault(); saveOne(); } });
+      row = h("div", { class: "pprow" },
+        h("img", { src: p.image, alt: "", loading: "lazy" }),
+        h("div", null, h("b", { text: p.title }), h("small", { text: names[p.category] || "Senza categoria" })),
+        input, save);
+      return row;
+    }));
+  }
+
+  // ======================= LISTINO: altre voci =======================
   $("#price-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.target, btn = f.querySelector("button");
@@ -310,7 +355,7 @@
   });
   function renderPrices() {
     var box = $("#price-list"), list = DATA.prices;
-    if (!list.length) { box.replaceChildren(h("div", { class: "empty", text: "Il listino è vuoto: finché non aggiungi voci, la sezione non compare sul sito." })); return; }
+    if (!list.length) { box.replaceChildren(h("div", { class: "empty", text: "Nessuna voce extra. Non è obbligatorio: il listino si forma già con i prezzi dei prodotti." })); return; }
     box.replaceChildren.apply(box, list.map(function (x, i) {
       var row;
       var f = {

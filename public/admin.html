@@ -129,14 +129,29 @@
       <div class="panel__head">
         <div>
           <h2>Listino prezzi</h2>
-          <p class="muted">Le voci con lo stesso <b>gruppo</b> compaiono insieme sul sito. Usa le frecce per cambiare l'ordine.</p>
+          <p class="muted">Scrivi il prezzo accanto a ogni prodotto (es. <b>€ 25</b> oppure <b>da € 15</b>). Sul sito il listino mostra solo i prodotti con un prezzo, divisi per categoria. Se lasci il campo vuoto, il prodotto non compare nel listino.</p>
+        </div>
+      </div>
+      <div class="toolbar toolbar--tight">
+        <label class="inline">Categoria
+          <select id="pp-filter"><option value="">Tutte</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="pp-missing"> Solo prodotti senza prezzo</label>
+        <span class="muted small" id="pp-count"></span>
+      </div>
+      <div class="list" id="product-prices"></div>
+
+      <div class="panel__head panel__head--sub">
+        <div>
+          <h3>Altre voci</h3>
+          <p class="muted">Per ciò che non è un prodotto in foto: personalizzazioni, incisioni su oggetti del cliente, spedizione… Le voci con lo stesso <b>gruppo</b> compaiono insieme.</p>
         </div>
       </div>
       <form class="card price-form" id="price-form">
-        <input name="group" maxlength="60" placeholder="Gruppo (es. Natale)">
-        <input name="item" maxlength="100" placeholder="Voce * (es. Pallina con iniziale)" required>
-        <input name="detail" maxlength="160" placeholder="Dettaglio (es. Ø 8 cm)">
-        <input name="price" maxlength="40" placeholder="Prezzo * (es. € 6 o da € 15)" required>
+        <input name="group" maxlength="60" placeholder="Gruppo (es. Personalizzazioni)">
+        <input name="item" maxlength="100" placeholder="Voce * (es. Incisione nome)" required>
+        <input name="detail" maxlength="160" placeholder="Dettaglio (es. su oggetto tuo)">
+        <input name="price" maxlength="40" placeholder="Prezzo * (es. € 5)" required>
         <button class="btn btn--laser" type="submit">Aggiungi</button>
       </form>
       <div class="list" id="price-list"></div>

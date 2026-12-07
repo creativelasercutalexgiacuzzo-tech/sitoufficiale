@@ -91,6 +91,16 @@ label > input, label > select, label > textarea { margin-top: .3rem; }
 .draft__fields { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
 .draft__fields .span-2 { grid-column: span 2; }
 
+/* prezzi dei prodotti */
+.toolbar--tight { margin-top: 0; align-items: center; }
+.pprow { display: grid; grid-template-columns: 64px 1fr 160px auto; gap: .8rem; align-items: center; background: #fff; border: 1px solid var(--sand); border-radius: 12px; padding: .5rem .7rem; }
+.pprow.is-dirty { border-color: var(--laser); }
+.pprow img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: var(--sand); }
+.pprow b { display: block; font-weight: 500; }
+.pprow small { color: var(--muted); }
+.panel__head--sub { margin-top: 3rem; }
+.price-tag { position: absolute; right: 10px; bottom: 10px; background: rgba(20, 20, 20, .85); color: #fff; font-family: var(--display); font-size: .85rem; padding: .2rem .55rem; border-radius: 6px; }
+
 /* liste (categorie, news, listino) */
 .addrow { display: flex; gap: .7rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
 .addrow input { flex: 1; min-width: 220px; }
@@ -128,6 +138,9 @@ label > input, label > select, label > textarea { margin-top: .3rem; }
   .price-form { grid-template-columns: 1fr; }
   .prow { grid-template-columns: 1fr 1fr; }
   .prow .order { grid-column: span 2; }
+  .pprow { grid-template-columns: 56px 1fr; }
+  .pprow img { width: 56px; height: 56px; }
+  .pprow input, .pprow button { grid-column: span 2; }
   .news { grid-template-columns: 1fr; }
   .news .btns { grid-row: auto; }
 }

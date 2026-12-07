@@ -90,7 +90,7 @@ async function saveImage(dataUrl) {
 }
 
 // ---------------- dati pubblici ----------------
-const photoOut = (p) => ({ id: p._id, title: p.title, description: p.description, category: p.category, isNew: !!p.isNew, image: "/media/" + p.image, createdAt: p.createdAt });
+const photoOut = (p) => ({ id: p._id, title: p.title, description: p.description, category: p.category, isNew: !!p.isNew, price: p.price || "", image: "/media/" + p.image, createdAt: p.createdAt });
 
 async function publicData() {
   const [categories, photos, news, prices] = await Promise.all([
@@ -115,6 +115,7 @@ function photoFields(b, partial) {
   if (!partial || b.description !== undefined) f.description = clean(b.description, 300);
   if (!partial || b.category !== undefined) f.category = clean(b.category, 60);
   if (!partial || b.isNew !== undefined) f.isNew = b.isNew === true;
+  if (!partial || b.price !== undefined) f.price = clean(b.price, 40);
   return f;
 }
 const NEWS_TYPES = ["mercatino", "evento", "avviso"];
