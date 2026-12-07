@@ -160,10 +160,15 @@ const SEED_PHOTOS = [
   ["albero-decorativo-bianco", "Albero decorativo", "natale"],
 ];
 async function seed() {
-  if ((await store.count("categories")) || (await store.count("photos"))) return;
-  console.log("Primo avvio: carico categorie e foto iniziali…");
-  for (const [i, [id, name]] of SEED_CATEGORIES.entries()) await store.insert("categories", { _id: id, name, order: i });
+  // Riprende anche un primo caricamento interrotto: aggiunge le categorie mancanti e,
+  // se l'archivio non ha ancora nessuna foto, carica quelle iniziali.
+  for (const [i, [id, name]] of SEED_CATEGORIES.entries()) {
+    if (!(await store.get("categories", id)) && !(await store.count("photos"))) await store.insert("categories", { _id: id, name, order: i });
+  }
+  if (await store.count("photos")) return;
+  console.log("Archivio senza foto: carico le foto iniziali…");
   const base = Date.now();
+  let n = 0;
   for (const [i, [file, title, category]] of SEED_PHOTOS.entries()) {
     const p = path.join(__dirname, "public", "img", file + ".jpg");
     if (!fs.existsSync(p)) continue;
@@ -171,8 +176,9 @@ async function seed() {
     await store.putMedia(image, "image/jpeg", fs.readFileSync(p));
     // createdAt decrescente: mantiene l'ordine originale della galleria
     await store.insert("photos", { _id: newId(), title, description: "", category, isNew: false, image, createdAt: new Date(base - i * 1000).toISOString() });
+    n++;
   }
-  console.log("Foto iniziali caricate.");
+  console.log(`Foto iniziali caricate: ${n}.`);
 }
 
 // ---------------- router ----------------

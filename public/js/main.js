@@ -141,7 +141,11 @@
     }).join("");
   }
   fetch("/api/public").then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-    .then(renderContent)
+    .then(function (d) {
+      // archivio raggiungibile ma ancora senza foto: mostra comunque quelle di base
+      if (!d.photos || !d.photos.length) { d.photos = FALLBACK.photos; d.categories = FALLBACK.categories; }
+      renderContent(d);
+    })
     .catch(function () { renderContent(FALLBACK); });
 
   // ---------- Lightbox ----------
