@@ -340,15 +340,28 @@ async function handle(req, res) {
   return false;
 }
 
-let opener = null, lastTry = 0;
+let opener = null, lastTry = 0, lastError = "";
+// messaggio leggibile, senza utente/password né indirizzo del database
+function explain(e) {
+  const m = String((e && e.message) || e).replace(/mongodb(\+srv)?:\/\/[^\s]+/gi, "[indirizzo nascosto]");
+  if (/Cannot find module 'mongodb'/.test(m)) return "Manca il driver MongoDB: carica su GitHub il package.json nuovo (con \"mongodb\" tra le dipendenze) e rifai il deploy.";
+  if (/bad auth|authentication failed/i.test(m)) return "Utente o password del database errati nella MONGODB_URI (ricorda di togliere < > intorno alla password). Dettaglio: " + m;
+  if (/whitelist|not allowed to access|IP/i.test(m) && /server/i.test(m)) return "MongoDB rifiuta la connessione: in Atlas > Network Access aggiungi 0.0.0.0/0. Dettaglio: " + m;
+  if (/ENOTFOUND|querySrv|ESERVFAIL/i.test(m)) return "Indirizzo del cluster non trovato: ricopia la MONGODB_URI da Atlas (Connect > Drivers). Dettaglio: " + m;
+  if (/Invalid scheme|Invalid connection string|URI/i.test(m)) return "MONGODB_URI scritta male: deve iniziare con mongodb+srv:// Dettaglio: " + m;
+  if (/timed out|Server selection/i.test(m)) return "MongoDB non risponde: controlla Network Access (0.0.0.0/0) e che il cluster non sia in pausa. Dettaglio: " + m;
+  return m.slice(0, 400);
+}
 async function init(openStore) {
   opener = openStore; lastTry = Date.now();
   try {
     store = await openStore();
+    lastError = "";
     await seed();
   } catch (e) {
-    console.error("Archivio non disponibile:", e.message);
-    store = null;
+    lastError = explain(e);
+    console.error("Archivio non disponibile:", lastError);
+    if (!store) store = null;
   }
 }
 // se MongoDB non era raggiungibile all'avvio, riprova al massimo ogni 30 secondi
@@ -357,4 +370,12 @@ async function retryOpen() {
   await init(opener);
 }
 
-module.exports = { init, handle };
+async function status() {
+  if (!store) await retryOpen();
+  if (!store) return lastError || "non collegato";
+  if (lastError) return "collegato, ma il primo caricamento ha dato errore: " + lastError;
+  try { return store.kind === "mongodb" ? `collegato (${await store.count("photos")} foto, ${await store.count("categories")} categorie)` : "archivio temporaneo su file (MONGODB_URI mancante)"; }
+  catch (e) { return explain(e); }
+}
+
+module.exports = { init, handle, status };

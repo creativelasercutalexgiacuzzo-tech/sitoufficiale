@@ -210,6 +210,7 @@ async function handleStatus(req, res) {
       }
     } catch (e) { /* facoltativo */ }
   }
+  body.archivio = await cms.status();
   lastStatus = { at: Date.now(), body };
   return json(res, 200, body);
 }
